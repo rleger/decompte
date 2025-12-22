@@ -58,7 +58,7 @@ class ComparisonService
                         'patient' => $excelData['patient'],
                         'excelAmount' => $excelData['total'],
                         'pdfAmount' => $pdfData['total'],
-                        'difference' => $excelData['total'] - $pdfData['total'],
+                        'difference' => $pdfData['total'] - $excelData['total'],
                         'excelTreatments' => $excelData['treatments'],
                         'pdfTreatments' => $pdfData['treatments'],
                     ];
@@ -87,7 +87,7 @@ class ComparisonService
                             'patient' => $excelData['patient'] . ' (fuzzy: ' . $fuzzyMatch['data']['patient'] . ')',
                             'excelAmount' => $excelData['total'],
                             'pdfAmount' => $fuzzyMatch['data']['total'],
-                            'difference' => $excelData['total'] - $fuzzyMatch['data']['total'],
+                            'difference' => $fuzzyMatch['data']['total'] - $excelData['total'],
                             'excelTreatments' => $excelData['treatments'],
                             'pdfTreatments' => $fuzzyMatch['data']['treatments'],
                             'fuzzyMatch' => true,
