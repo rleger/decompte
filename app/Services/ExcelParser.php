@@ -50,7 +50,10 @@ class ExcelParser
         $chunkFilter->setRows(1, 1);
         $reader->setReadFilter($chunkFilter);
         $spreadsheet = $reader->load($filePath);
-        $worksheet = $spreadsheet->getActiveSheet();
+
+        // Try to find "Traitements" sheet, otherwise use active sheet
+        $worksheet = $spreadsheet->getSheetByName('Traitements') ?? $spreadsheet->getActiveSheet();
+        $sheetName = $worksheet->getTitle();
         $headers = $worksheet->toArray(null, true, true, true)[1] ?? [];
         $headers = array_map('trim', $headers);
         $spreadsheet->disconnectWorksheets();
@@ -59,11 +62,19 @@ class ExcelParser
         $hasSiteColumn = in_array('Site', $headers) || in_array('site', $headers);
         $treatments = collect();
 
-        // Get total rows
+        // Get total rows for the correct sheet
         $reader = IOFactory::createReader($inputFileType);
         $reader->setReadDataOnly(true);
         $worksheetInfo = $reader->listWorksheetInfo($filePath);
+
+        // Find the correct sheet's row count
         $totalRows = $worksheetInfo[0]['totalRows'];
+        foreach ($worksheetInfo as $info) {
+            if ($info['worksheetName'] === $sheetName) {
+                $totalRows = $info['totalRows'];
+                break;
+            }
+        }
 
         // Process in chunks
         for ($startRow = 2; $startRow <= $totalRows; $startRow += self::CHUNK_SIZE) {
@@ -75,7 +86,7 @@ class ExcelParser
             $reader->setReadFilter($chunkFilter);
 
             $spreadsheet = $reader->load($filePath);
-            $worksheet = $spreadsheet->getActiveSheet();
+            $worksheet = $spreadsheet->getSheetByName($sheetName) ?? $spreadsheet->getActiveSheet();
             $rows = $worksheet->toArray(null, true, true, true);
 
             // Remove header row from chunk (it's included due to filter)
@@ -91,11 +102,14 @@ class ExcelParser
                     continue;
                 }
 
-                if (empty($rowData['Patient']) && empty($rowData['patient'])) {
+                // Handle different column names for patient
+                $patient = $rowData['Patient'] ?? $rowData['patient'] ?? $rowData['Nom prénom'] ?? $rowData['Nom prenom'] ?? '';
+                if (empty($patient)) {
                     continue;
                 }
 
-                $amount = (float) ($rowData['CA (HT)'] ?? $rowData['CA HT'] ?? $rowData['ca_ht'] ?? 0);
+                // Handle different column names for amount
+                $amount = (float) ($rowData['CA (HT)'] ?? $rowData['CA HT'] ?? $rowData['ca_ht'] ?? $rowData['Prix'] ?? $rowData['prix'] ?? 0);
                 if ($amount == 0) {
                     continue;
                 }
@@ -124,8 +138,10 @@ class ExcelParser
                     continue;
                 }
 
-                $patient = $rowData['Patient'] ?? $rowData['patient'] ?? '';
                 $normalizedPatient = $this->nameNormalizer->normalize($patient);
+
+                // Handle different column names for treatment type
+                $treatmentType = $rowData['Nature du traitement'] ?? $rowData['nature_du_traitement'] ?? $rowData['Traitement'] ?? $rowData['traitement'] ?? null;
 
                 $treatments->push(new Treatment(
                     date: $date,
@@ -133,7 +149,7 @@ class ExcelParser
                     normalizedPatient: $normalizedPatient,
                     amount: $amount,
                     site: $rowData['Site'] ?? $rowData['site'] ?? null,
-                    treatmentType: $rowData['Nature du traitement'] ?? $rowData['nature_du_traitement'] ?? null,
+                    treatmentType: $treatmentType,
                     source: 'excel'
                 ));
             }
@@ -188,7 +204,7 @@ class ExcelParser
         $reader->setReadFilter($chunkFilter);
 
         $spreadsheet = $reader->load($filePath);
-        $worksheet = $spreadsheet->getActiveSheet();
+        $worksheet = $spreadsheet->getSheetByName('Traitements') ?? $spreadsheet->getActiveSheet();
         $headers = $worksheet->toArray(null, true, true, true)[1] ?? [];
 
         $spreadsheet->disconnectWorksheets();
