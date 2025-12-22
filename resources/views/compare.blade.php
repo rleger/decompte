@@ -20,33 +20,71 @@
             </div>
         @endif
 
+        @isset($results)
+        {{-- Compact form when results are shown --}}
+        <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+            <form action="{{ route('compare.submit') }}" method="POST" enctype="multipart/form-data" id="compareForm">
+                @csrf
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex-1 min-w-[200px]">
+                        <label class="flex items-center gap-2 cursor-pointer border-2 border-dashed border-gray-300 rounded-lg px-4 py-2 hover:border-blue-500 transition-colors" id="excel_dropzone">
+                            <input type="file" name="excel_file" id="excel_file" accept=".xlsx,.xls" required class="hidden" onchange="updateFileName('excel_file', 'excel_label', 'excel_dropzone', 'excel_icon')">
+                            <svg id="excel_icon" class="w-5 h-5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span id="excel_label" class="text-gray-600 text-sm truncate">Fichier Excel</span>
+                        </label>
+                    </div>
+                    <div class="flex-1 min-w-[200px]">
+                        <label class="flex items-center gap-2 cursor-pointer border-2 border-dashed border-gray-300 rounded-lg px-4 py-2 hover:border-blue-500 transition-colors" id="pdf_dropzone">
+                            <input type="file" name="pdf_file" id="pdf_file" accept=".pdf" required class="hidden" onchange="updateFileName('pdf_file', 'pdf_label', 'pdf_dropzone', 'pdf_icon')">
+                            <svg id="pdf_icon" class="w-5 h-5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            <span id="pdf_label" class="text-gray-600 text-sm truncate">Decompte PDF</span>
+                        </label>
+                    </div>
+                    <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition-colors disabled:bg-blue-400 disabled:cursor-not-allowed">
+                        <span id="btnText">Comparer</span>
+                        <span id="btnLoading" class="hidden">
+                            <svg class="animate-spin inline-block w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+        @else
+        {{-- Full form when no results --}}
         <form action="{{ route('compare.submit') }}" method="POST" enctype="multipart/form-data" class="mb-8" id="compareForm">
             @csrf
             <div class="grid md:grid-cols-2 gap-6 mb-6">
                 <div class="bg-white rounded-lg shadow-md p-6">
-                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Votre fichier Excel</h2>
-                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Votre decompte</h2>
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-all" id="excel_dropzone">
                         <input type="file" name="excel_file" id="excel_file" accept=".xlsx,.xls" required
-                               class="hidden" onchange="updateFileName('excel_file', 'excel_label')">
-                        <label for="excel_file" class="cursor-pointer">
-                            <svg class="mx-auto h-12 w-12 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                               class="hidden" onchange="updateFileName('excel_file', 'excel_label', 'excel_dropzone', 'excel_icon')">
+                        <label for="excel_file" class="cursor-pointer block">
+                            <svg id="excel_icon" class="mx-auto h-12 w-12 text-gray-400 mb-3 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                             </svg>
-                            <span id="excel_label" class="text-gray-600">Cliquez pour selectionner un fichier Excel (.xlsx)</span>
+                            <span id="excel_label" class="text-gray-600 transition-colors">Cliquez pour selectionner un fichier Excel (.xlsx)</span>
                         </label>
                     </div>
                 </div>
 
                 <div class="bg-white rounded-lg shadow-md p-6">
                     <h2 class="text-lg font-semibold text-gray-700 mb-4">Decompte de la clinique (PDF)</h2>
-                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors">
+                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-all" id="pdf_dropzone">
                         <input type="file" name="pdf_file" id="pdf_file" accept=".pdf" required
-                               class="hidden" onchange="updateFileName('pdf_file', 'pdf_label')">
-                        <label for="pdf_file" class="cursor-pointer">
-                            <svg class="mx-auto h-12 w-12 text-gray-400 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                               class="hidden" onchange="updateFileName('pdf_file', 'pdf_label', 'pdf_dropzone', 'pdf_icon')">
+                        <label for="pdf_file" class="cursor-pointer block">
+                            <svg id="pdf_icon" class="mx-auto h-12 w-12 text-gray-400 mb-3 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                             </svg>
-                            <span id="pdf_label" class="text-gray-600">Cliquez pour selectionner un fichier PDF</span>
+                            <span id="pdf_label" class="text-gray-600 transition-colors">Cliquez pour selectionner un fichier PDF</span>
                         </label>
                     </div>
                 </div>
@@ -65,6 +103,7 @@
                 </button>
             </div>
         </form>
+        @endisset
 
         @isset($results)
             <div class="bg-white rounded-lg shadow-md p-6 mb-6">
@@ -108,11 +147,11 @@
 
             <div class="grid md:grid-cols-2 gap-4 mb-8">
                 <div class="bg-white rounded-lg shadow-md p-4">
-                    <div class="text-gray-600 text-sm">Total Excel (HT)</div>
+                    <div class="text-gray-600 text-sm">Votre decompte</div>
                     <div class="text-2xl font-bold text-gray-800">{{ number_format($results['summary']['excelTotal'], 2, ',', ' ') }} CHF</div>
                 </div>
                 <div class="bg-white rounded-lg shadow-md p-4">
-                    <div class="text-gray-600 text-sm">Total PDF</div>
+                    <div class="text-gray-600 text-sm">Decompte {{ ucfirst($results['meta']['clinic']) }}</div>
                     <div class="text-2xl font-bold text-gray-800">{{ number_format($results['summary']['pdfTotal'], 2, ',', ' ') }} CHF</div>
                 </div>
             </div>
@@ -262,12 +301,26 @@
     </div>
 
     <script>
-        function updateFileName(inputId, labelId) {
+        function updateFileName(inputId, labelId, dropzoneId, iconId) {
             const input = document.getElementById(inputId);
             const label = document.getElementById(labelId);
+            const dropzone = document.getElementById(dropzoneId);
+            const icon = document.getElementById(iconId);
+
             if (input.files.length > 0) {
+                // Update label with filename
                 label.textContent = input.files[0].name;
-                label.classList.add('text-blue-600', 'font-medium');
+                label.classList.remove('text-gray-600');
+                label.classList.add('text-green-600', 'font-medium');
+
+                // Update dropzone border
+                dropzone.classList.remove('border-gray-300', 'border-blue-500');
+                dropzone.classList.add('border-green-500', 'bg-green-50');
+
+                // Replace icon with checkmark
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />';
+                icon.classList.remove('text-gray-400');
+                icon.classList.add('text-green-500');
             }
         }
 
