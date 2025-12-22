@@ -76,14 +76,22 @@ class PdfParser
             // "Filler Profhilo Structura     750.00        750.00\t187.5025.00003.12.2025 Fact.23747 LAPP Jacqueline Gimel       1.00"
             $patternEntourage = '/^.+?\s{2,}[\d\s]+[.,]\d{2}\s{2,}(-?[\d\s]+[.,]\d{2})\t-?\d+[.,]\d{2}\d{2}[.,]\d{3}(\d{2}\.\d{2}\.\d{4})\s+Fact\.?(\d+)\s+(.+?)\s{2,}-?[\d.,]+$/u';
 
-            // Pattern for Laclinic format (no quantity at end):
+            // Pattern for Laclinic format (no quantity at end, 3 decimal percentage):
             // "Inj. toxine botulinique (haut    700.00        700.00\t175.0025.00004.12.2025 Fact.33597 BÉLANGER Marie-Josee Penthaz"
             $patternLaclinic = '/^.+?\s{2,}[\d\s]+[.,]\d{2}\s{2,}(-?[\d\s]+[.,]\d{2})\t-?\d+[.,]\d{2}\d{2}[.,]\d{3}(\d{2}\.\d{2}\.\d{4})\s+Fact\.?(\d+)\s+(.+?)$/u';
+
+            // Pattern for Laclinic format with 4 decimal percentage and 1-2 digit day:
+            // "BBL Visage + YAG     750.00        750.00\t225.0030.00002.12.2025 Fact.33571 DOUTAZ Rose Bulle"
+            // Also handles amounts with spaces like "3 500.00" and "1 050.00"
+            // Uses .+? (non-greedy) to avoid eating into the date digits
+            $patternLaclinic2 = '/^.+?\s{2,}[\d\s]+[.,]\d{2}\s{2,}(-?[\d\s]+[.,]\d{2})\t.+?(\d{1,2}\.\d{2}\.\d{4})\s+Fact\.?(\d+)\s+(.+?)$/u';
 
             $match = null;
             if (preg_match($patternEntourage, $line, $match)) {
                 $patientWithCity = trim($match[4]);
             } elseif (preg_match($patternLaclinic, $line, $match)) {
+                $patientWithCity = trim($match[4]);
+            } elseif (preg_match($patternLaclinic2, $line, $match)) {
                 $patientWithCity = trim($match[4]);
             } else {
                 continue;
