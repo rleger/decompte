@@ -363,7 +363,7 @@
                 label.classList.remove('text-gray-600');
                 label.classList.add('text-green-600', 'font-medium');
 
-                dropzone.classList.remove('border-gray-300', 'border-indigo-500');
+                dropzone.classList.remove('border-gray-300', 'border-indigo-500', 'border-blue-500', 'bg-blue-50');
                 dropzone.classList.add('border-green-500', 'bg-green-50');
 
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />';
@@ -371,6 +371,56 @@
                 icon.classList.add('text-green-500');
             }
         }
+
+        // Drag & drop support
+        function setupDragDrop(dropzoneId, inputId, labelId, iconId, acceptedTypes) {
+            const dropzone = document.getElementById(dropzoneId);
+            const input = document.getElementById(inputId);
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropzone.addEventListener(eventName, () => {
+                    dropzone.classList.add('border-blue-500', 'bg-blue-50');
+                    dropzone.classList.remove('border-gray-300', 'border-green-500', 'bg-green-50');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, () => {
+                    dropzone.classList.remove('border-blue-500', 'bg-blue-50');
+                });
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const file = files[0];
+                    const fileExt = file.name.split('.').pop().toLowerCase();
+
+                    if (acceptedTypes.includes(fileExt) || acceptedTypes.includes(file.type)) {
+                        // Create a new DataTransfer to set files on input
+                        const dataTransfer = new DataTransfer();
+                        dataTransfer.items.add(file);
+                        input.files = dataTransfer.files;
+                        updateFileName(inputId, labelId, dropzoneId, iconId);
+                    } else {
+                        alert('Type de fichier non accepte. Veuillez utiliser un fichier ' + acceptedTypes.join(' ou '));
+                    }
+                }
+            });
+        }
+
+        // Initialize drag & drop for both dropzones
+        document.addEventListener('DOMContentLoaded', function() {
+            setupDragDrop('excel_dropzone', 'excel_file', 'excel_label', 'excel_icon', ['xlsx', 'xls']);
+            setupDragDrop('pdf_dropzone', 'pdf_file', 'pdf_label', 'pdf_icon', ['pdf']);
+        });
 
         document.getElementById('compareForm').addEventListener('submit', function() {
             const btn = document.getElementById('submitBtn');
