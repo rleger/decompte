@@ -205,6 +205,35 @@
                     </div>
                 @endif
 
+                @if(count($results['potentialNameDiscrepancies'] ?? []) > 0)
+                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-6">
+                        <div class="flex items-start">
+                            <svg class="w-5 h-5 text-orange-500 mt-0.5 mr-3 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                            </svg>
+                            <div>
+                                <h4 class="text-sm font-semibold text-orange-800">Divergences de noms potentielles ({{ count($results['potentialNameDiscrepancies']) }})</h4>
+                                <p class="text-sm text-orange-700 mt-1">Les entrees suivantes ont la meme date et le meme montant mais des noms differents. Il pourrait s'agir de la meme personne:</p>
+                                <ul class="mt-2 text-sm text-orange-700 space-y-1">
+                                    @foreach($results['potentialNameDiscrepancies'] as $disc)
+                                        <li class="flex items-center">
+                                            <span class="font-medium">{{ $disc['date'] }}</span>
+                                            <span class="mx-2">-</span>
+                                            <span class="font-medium">{{ number_format($disc['amount'], 2, ',', ' ') }} CHF</span>
+                                            <span class="mx-2">:</span>
+                                            <span>{{ $disc['excelPatient'] }}</span>
+                                            <svg class="w-4 h-4 mx-2 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
+                                            </svg>
+                                            <span>{{ $disc['pdfPatient'] }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 @if(count($results['missingFromClinic']) > 0)
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
                         <h3 class="text-lg font-semibold text-red-600 mb-2 flex items-center">
@@ -225,9 +254,16 @@
                                 </thead>
                                 <tbody class="bg-white divide-y divide-gray-200">
                                     @foreach($results['missingFromClinic'] as $item)
-                                        <tr class="hover:bg-red-50">
+                                        <tr class="hover:bg-red-50 {{ isset($item['potentialMatch']) ? 'bg-orange-50' : '' }}">
                                             <td class="px-4 py-3 text-sm text-gray-900">{{ $item['date'] }}</td>
-                                            <td class="px-4 py-3 text-sm text-gray-900">{{ $item['patient'] }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">
+                                                {{ $item['patient'] }}
+                                                @if(isset($item['potentialMatch']))
+                                                    <span class="text-xs text-orange-600 ml-1" title="Meme date et montant que {{ $item['potentialMatch'] }}">
+                                                        ({{ $item['potentialMatch'] }}?)
+                                                    </span>
+                                                @endif
+                                            </td>
                                             <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['amount'], 2, ',', ' ') }}</td>
                                         </tr>
                                     @endforeach
@@ -257,9 +293,16 @@
                                 </thead>
                                 <tbody class="bg-white divide-y divide-gray-200">
                                     @foreach($results['missingFromExcel'] as $item)
-                                        <tr class="hover:bg-purple-50">
+                                        <tr class="hover:bg-purple-50 {{ isset($item['potentialMatch']) ? 'bg-orange-50' : '' }}">
                                             <td class="px-4 py-3 text-sm text-gray-900">{{ $item['date'] }}</td>
-                                            <td class="px-4 py-3 text-sm text-gray-900">{{ $item['patient'] }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">
+                                                {{ $item['patient'] }}
+                                                @if(isset($item['potentialMatch']))
+                                                    <span class="text-xs text-orange-600 ml-1" title="Meme date et montant que {{ $item['potentialMatch'] }}">
+                                                        ({{ $item['potentialMatch'] }}?)
+                                                    </span>
+                                                @endif
+                                            </td>
                                             <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['amount'], 2, ',', ' ') }}</td>
                                         </tr>
                                     @endforeach

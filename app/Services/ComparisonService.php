@@ -115,10 +115,30 @@ class ComparisonService
             }
         }
 
+        // Detect potential name discrepancies (same date + amount in both missing lists)
+        $results['potentialNameDiscrepancies'] = [];
+        foreach ($results['missingFromClinic'] as $clinicIdx => &$clinicEntry) {
+            foreach ($results['missingFromExcel'] as $excelIdx => &$excelEntry) {
+                if ($clinicEntry['date'] === $excelEntry['date'] &&
+                    abs($clinicEntry['amount'] - $excelEntry['amount']) <= self::AMOUNT_TOLERANCE) {
+                    $results['potentialNameDiscrepancies'][] = [
+                        'date' => $clinicEntry['date'],
+                        'excelPatient' => $clinicEntry['patient'],
+                        'pdfPatient' => $excelEntry['patient'],
+                        'amount' => $clinicEntry['amount'],
+                    ];
+                    $clinicEntry['potentialMatch'] = $excelEntry['patient'];
+                    $excelEntry['potentialMatch'] = $clinicEntry['patient'];
+                }
+            }
+        }
+        unset($clinicEntry, $excelEntry);
+
         $results['summary']['matchCount'] = count($results['matches']);
         $results['summary']['mismatchCount'] = count($results['amountMismatches']);
         $results['summary']['missingFromClinicCount'] = count($results['missingFromClinic']);
         $results['summary']['missingFromExcelCount'] = count($results['missingFromExcel']);
+        $results['summary']['potentialNameDiscrepancyCount'] = count($results['potentialNameDiscrepancies']);
 
         usort($results['matches'], fn($a, $b) => $a['date'] <=> $b['date'] ?: $a['patient'] <=> $b['patient']);
         usort($results['amountMismatches'], fn($a, $b) => $a['date'] <=> $b['date'] ?: $a['patient'] <=> $b['patient']);
