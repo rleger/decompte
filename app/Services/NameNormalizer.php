@@ -63,6 +63,35 @@ class NameNormalizer
             return true;
         }
 
+        // Check if all words from shorter name exist in longer name
+        // e.g., "BINDSCHEDLER Nadine" matches "VAN OSTADE BINDSCHEDLER Nadine"
+        $excelWords = explode(' ', $normalizedExcel);
+        $pdfWords = explode(' ', $normalizedPdf);
+
+        if (count($excelWords) >= 2 && count($pdfWords) >= 2) {
+            $allExcelWordsInPdf = true;
+            foreach ($excelWords as $word) {
+                if (!in_array($word, $pdfWords)) {
+                    $allExcelWordsInPdf = false;
+                    break;
+                }
+            }
+            if ($allExcelWordsInPdf) {
+                return true;
+            }
+
+            $allPdfWordsInExcel = true;
+            foreach ($pdfWords as $word) {
+                if (!in_array($word, $excelWords)) {
+                    $allPdfWordsInExcel = false;
+                    break;
+                }
+            }
+            if ($allPdfWordsInExcel) {
+                return true;
+            }
+        }
+
         $distance = levenshtein($normalizedExcel, $normalizedPdf);
         $maxLength = max(strlen($normalizedExcel), strlen($normalizedPdf));
 
