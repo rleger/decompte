@@ -1,303 +1,311 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Comparaison Comptabilite</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-gray-100 min-h-screen">
-    <div class="container mx-auto px-4 py-8 max-w-7xl">
-        <h1 class="text-3xl font-bold text-gray-800 mb-8 text-center">Comparaison Comptabilite</h1>
+<x-app-layout>
+    <x-slot name="header">
+        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+            Comparaison des decomptes
+        </h2>
+    </x-slot>
 
-        @if ($errors->any())
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
-                <ul class="list-disc list-inside">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        @isset($results)
-        {{-- Compact form when results are shown --}}
-        <div class="bg-white rounded-lg shadow-md p-4 mb-6">
-            <form action="{{ route('compare.submit') }}" method="POST" enctype="multipart/form-data" id="compareForm">
-                @csrf
-                <div class="flex flex-wrap items-center gap-4">
-                    <div class="flex-1 min-w-[200px]">
-                        <label class="flex items-center gap-2 cursor-pointer border-2 border-dashed border-gray-300 rounded-lg px-4 py-2 hover:border-blue-500 transition-colors" id="excel_dropzone">
-                            <input type="file" name="excel_file" id="excel_file" accept=".xlsx,.xls" required class="hidden" onchange="updateFileName('excel_file', 'excel_label', 'excel_dropzone', 'excel_icon')">
-                            <svg id="excel_icon" class="w-5 h-5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                            <span id="excel_label" class="text-gray-600 text-sm truncate">Fichier Excel</span>
-                        </label>
-                    </div>
-                    <div class="flex-1 min-w-[200px]">
-                        <label class="flex items-center gap-2 cursor-pointer border-2 border-dashed border-gray-300 rounded-lg px-4 py-2 hover:border-blue-500 transition-colors" id="pdf_dropzone">
-                            <input type="file" name="pdf_file" id="pdf_file" accept=".pdf" required class="hidden" onchange="updateFileName('pdf_file', 'pdf_label', 'pdf_dropzone', 'pdf_icon')">
-                            <svg id="pdf_icon" class="w-5 h-5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                            <span id="pdf_label" class="text-gray-600 text-sm truncate">Decompte PDF</span>
-                        </label>
-                    </div>
-                    <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg shadow-md transition-colors disabled:bg-blue-400 disabled:cursor-not-allowed">
-                        <span id="btnText">Comparer</span>
-                        <span id="btnLoading" class="hidden">
-                            <svg class="animate-spin inline-block w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                        </span>
-                    </button>
+    <div class="py-6">
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+            @if ($errors->any())
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+                    <ul class="list-disc list-inside">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
-            </form>
+            @endif
+
+            @isset($results)
+            {{-- Compact form when results are shown --}}
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-4 mb-6">
+                <form action="{{ route('compare.submit') }}" method="POST" enctype="multipart/form-data" id="compareForm">
+                    @csrf
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="flex-1 min-w-[200px]">
+                            <label class="flex items-center gap-2 cursor-pointer border-2 border-dashed border-gray-300 rounded-lg px-4 py-2 hover:border-indigo-500 transition-colors" id="excel_dropzone">
+                                <input type="file" name="excel_file" id="excel_file" accept=".xlsx,.xls" required class="hidden" onchange="updateFileName('excel_file', 'excel_label', 'excel_dropzone', 'excel_icon')">
+                                <svg id="excel_icon" class="w-5 h-5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <span id="excel_label" class="text-gray-600 text-sm truncate">Votre decompte</span>
+                            </label>
+                        </div>
+                        <div class="flex-1 min-w-[200px]">
+                            <label class="flex items-center gap-2 cursor-pointer border-2 border-dashed border-gray-300 rounded-lg px-4 py-2 hover:border-indigo-500 transition-colors" id="pdf_dropzone">
+                                <input type="file" name="pdf_file" id="pdf_file" accept=".pdf" required class="hidden" onchange="updateFileName('pdf_file', 'pdf_label', 'pdf_dropzone', 'pdf_icon')">
+                                <svg id="pdf_icon" class="w-5 h-5 text-gray-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                </svg>
+                                <span id="pdf_label" class="text-gray-600 text-sm truncate">Decompte clinique</span>
+                            </label>
+                        </div>
+                        <button type="submit" id="submitBtn" class="inline-flex items-center px-4 py-2 bg-indigo-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-indigo-700 focus:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span id="btnText">Comparer</span>
+                            <span id="btnLoading" class="hidden">
+                                <svg class="animate-spin w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            @else
+            {{-- Full form when no results --}}
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
+                <form action="{{ route('compare.submit') }}" method="POST" enctype="multipart/form-data" id="compareForm">
+                    @csrf
+                    <div class="text-center mb-8">
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">Comparez vos decomptes</h3>
+                        <p class="text-sm text-gray-500">Selectionnez votre fichier Excel et le decompte PDF de la clinique pour identifier les differences.</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-700 mb-3">Votre decompte</h4>
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-indigo-500 transition-all cursor-pointer" id="excel_dropzone">
+                                <input type="file" name="excel_file" id="excel_file" accept=".xlsx,.xls" required
+                                       class="hidden" onchange="updateFileName('excel_file', 'excel_label', 'excel_dropzone', 'excel_icon')">
+                                <label for="excel_file" class="cursor-pointer block">
+                                    <svg id="excel_icon" class="mx-auto h-12 w-12 text-gray-400 mb-4 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                    </svg>
+                                    <span id="excel_label" class="text-gray-600 transition-colors block">Cliquez pour selectionner</span>
+                                    <span class="text-xs text-gray-400 mt-1 block">Fichier Excel (.xlsx)</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-700 mb-3">Decompte de la clinique</h4>
+                            <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-indigo-500 transition-all cursor-pointer" id="pdf_dropzone">
+                                <input type="file" name="pdf_file" id="pdf_file" accept=".pdf" required
+                                       class="hidden" onchange="updateFileName('pdf_file', 'pdf_label', 'pdf_dropzone', 'pdf_icon')">
+                                <label for="pdf_file" class="cursor-pointer block">
+                                    <svg id="pdf_icon" class="mx-auto h-12 w-12 text-gray-400 mb-4 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                                    </svg>
+                                    <span id="pdf_label" class="text-gray-600 transition-colors block">Cliquez pour selectionner</span>
+                                    <span class="text-xs text-gray-400 mt-1 block">Fichier PDF</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" id="submitBtn" class="inline-flex items-center px-6 py-3 bg-indigo-600 border border-transparent rounded-md font-semibold text-sm text-white uppercase tracking-widest hover:bg-indigo-700 focus:bg-indigo-700 active:bg-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition ease-in-out duration-150 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <span id="btnText">Comparer les fichiers</span>
+                            <span id="btnLoading" class="hidden inline-flex items-center">
+                                <svg class="animate-spin w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                                </svg>
+                                Traitement en cours...
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+            @endisset
+
+            @isset($results)
+                {{-- Info card --}}
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
+                    <div class="grid md:grid-cols-3 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-500">Clinique:</span>
+                            <span class="font-medium text-gray-900 ml-2">{{ ucfirst($results['meta']['clinic']) }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Periode:</span>
+                            <span class="font-medium text-gray-900 ml-2">
+                                {{ $results['meta']['dateRange']['start'] ?? 'N/A' }} au {{ $results['meta']['dateRange']['end'] ?? 'N/A' }}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Filtre:</span>
+                            <span class="font-medium text-gray-900 ml-2">{{ $results['meta']['filterSite'] ?? 'Aucun' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Summary cards --}}
+                <div class="grid md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-5 text-center">
+                        <div class="text-3xl font-bold text-green-600">{{ $results['summary']['matchCount'] }}</div>
+                        <div class="text-gray-500 text-sm mt-1">Correspondances</div>
+                    </div>
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-5 text-center">
+                        <div class="text-3xl font-bold text-amber-500">{{ $results['summary']['mismatchCount'] }}</div>
+                        <div class="text-gray-500 text-sm mt-1">Differences</div>
+                    </div>
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-5 text-center">
+                        <div class="text-3xl font-bold text-red-600">{{ $results['summary']['missingFromClinicCount'] }}</div>
+                        <div class="text-gray-500 text-sm mt-1">Absents clinique</div>
+                    </div>
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-5 text-center">
+                        <div class="text-3xl font-bold text-purple-600">{{ $results['summary']['missingFromExcelCount'] }}</div>
+                        <div class="text-gray-500 text-sm mt-1">Absents Excel</div>
+                    </div>
+                </div>
+
+                {{-- Totals --}}
+                <div class="grid md:grid-cols-2 gap-4 mb-6">
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-5">
+                        <div class="text-gray-500 text-sm">Votre decompte</div>
+                        <div class="text-2xl font-bold text-gray-900">{{ number_format($results['summary']['excelTotal'], 2, ',', ' ') }} CHF</div>
+                    </div>
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-5">
+                        <div class="text-gray-500 text-sm">Decompte {{ ucfirst($results['meta']['clinic']) }}</div>
+                        <div class="text-2xl font-bold text-gray-900">{{ number_format($results['summary']['pdfTotal'], 2, ',', ' ') }} CHF</div>
+                    </div>
+                </div>
+
+                @if(count($results['amountMismatches']) > 0)
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-amber-600 mb-4 flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                            </svg>
+                            Differences de montant ({{ count($results['amountMismatches']) }})
+                        </h3>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-amber-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Votre decompte</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Clinique</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Difference</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    @foreach($results['amountMismatches'] as $item)
+                                        <tr class="hover:bg-amber-50">
+                                            <td class="px-4 py-3 text-sm text-gray-900">{{ $item['date'] }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">
+                                                {{ $item['patient'] }}
+                                                @if(isset($item['fuzzyMatch']) && $item['fuzzyMatch'])
+                                                    <span class="text-xs text-orange-500 ml-1">(fuzzy)</span>
+                                                @endif
+                                            </td>
+                                            <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['excelAmount'], 2, ',', ' ') }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['pdfAmount'], 2, ',', ' ') }}</td>
+                                            <td class="px-4 py-3 text-sm font-medium text-right {{ $item['difference'] > 0 ? 'text-green-600' : 'text-red-600' }}">
+                                                {{ $item['difference'] > 0 ? '+' : '' }}{{ number_format($item['difference'], 2, ',', ' ') }}
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+
+                @if(count($results['missingFromClinic']) > 0)
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-red-600 mb-2 flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                            </svg>
+                            Absents du decompte clinique ({{ count($results['missingFromClinic']) }})
+                        </h3>
+                        <p class="text-sm text-gray-500 mb-4">Entrees presentes dans votre fichier mais absentes du decompte de la clinique.</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-red-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Montant</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    @foreach($results['missingFromClinic'] as $item)
+                                        <tr class="hover:bg-red-50">
+                                            <td class="px-4 py-3 text-sm text-gray-900">{{ $item['date'] }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">{{ $item['patient'] }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['amount'], 2, ',', ' ') }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+
+                @if(count($results['missingFromExcel']) > 0)
+                    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-purple-600 mb-2 flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                            </svg>
+                            Absents de votre fichier ({{ count($results['missingFromExcel']) }})
+                        </h3>
+                        <p class="text-sm text-gray-500 mb-4">Entrees presentes dans le decompte clinique mais absentes de votre fichier.</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-purple-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Montant</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    @foreach($results['missingFromExcel'] as $item)
+                                        <tr class="hover:bg-purple-50">
+                                            <td class="px-4 py-3 text-sm text-gray-900">{{ $item['date'] }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">{{ $item['patient'] }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['amount'], 2, ',', ' ') }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endif
+
+                @if(count($results['matches']) > 0)
+                    <details class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
+                        <summary class="text-lg font-semibold text-green-600 cursor-pointer flex items-center">
+                            <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            Correspondances ({{ count($results['matches']) }})
+                        </summary>
+                        <div class="mt-4 overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-green-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Montant</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    @foreach($results['matches'] as $item)
+                                        <tr class="hover:bg-green-50">
+                                            <td class="px-4 py-3 text-sm text-gray-900">{{ $item['date'] }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">
+                                                {{ $item['patient'] }}
+                                                @if(isset($item['fuzzyMatch']) && $item['fuzzyMatch'])
+                                                    <span class="text-xs text-orange-500 ml-1">(fuzzy)</span>
+                                                @endif
+                                            </td>
+                                            <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['excelAmount'], 2, ',', ' ') }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                @endif
+            @endisset
         </div>
-        @else
-        {{-- Full form when no results --}}
-        <form action="{{ route('compare.submit') }}" method="POST" enctype="multipart/form-data" class="mb-8" id="compareForm">
-            @csrf
-            <div class="grid md:grid-cols-2 gap-6 mb-6">
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Votre decompte</h2>
-                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-all" id="excel_dropzone">
-                        <input type="file" name="excel_file" id="excel_file" accept=".xlsx,.xls" required
-                               class="hidden" onchange="updateFileName('excel_file', 'excel_label', 'excel_dropzone', 'excel_icon')">
-                        <label for="excel_file" class="cursor-pointer block">
-                            <svg id="excel_icon" class="mx-auto h-12 w-12 text-gray-400 mb-3 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                            </svg>
-                            <span id="excel_label" class="text-gray-600 transition-colors">Cliquez pour selectionner un fichier Excel (.xlsx)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-lg shadow-md p-6">
-                    <h2 class="text-lg font-semibold text-gray-700 mb-4">Decompte de la clinique (PDF)</h2>
-                    <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-all" id="pdf_dropzone">
-                        <input type="file" name="pdf_file" id="pdf_file" accept=".pdf" required
-                               class="hidden" onchange="updateFileName('pdf_file', 'pdf_label', 'pdf_dropzone', 'pdf_icon')">
-                        <label for="pdf_file" class="cursor-pointer block">
-                            <svg id="pdf_icon" class="mx-auto h-12 w-12 text-gray-400 mb-3 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                            </svg>
-                            <span id="pdf_label" class="text-gray-600 transition-colors">Cliquez pour selectionner un fichier PDF</span>
-                        </label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="text-center">
-                <button type="submit" id="submitBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-lg shadow-md transition-colors disabled:bg-blue-400 disabled:cursor-not-allowed">
-                    <span id="btnText">Comparer les fichiers</span>
-                    <span id="btnLoading" class="hidden">
-                        <svg class="animate-spin inline-block w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                        </svg>
-                        Traitement en cours...
-                    </span>
-                </button>
-            </div>
-        </form>
-        @endisset
-
-        @isset($results)
-            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-                <h2 class="text-xl font-semibold text-gray-800 mb-4">Informations</h2>
-                <div class="grid md:grid-cols-3 gap-4 text-sm">
-                    <div>
-                        <span class="text-gray-600">Clinique detectee:</span>
-                        <span class="font-medium ml-2">{{ ucfirst($results['meta']['clinic']) }}</span>
-                    </div>
-                    <div>
-                        <span class="text-gray-600">Periode:</span>
-                        <span class="font-medium ml-2">
-                            {{ $results['meta']['dateRange']['start'] ?? 'N/A' }} - {{ $results['meta']['dateRange']['end'] ?? 'N/A' }}
-                        </span>
-                    </div>
-                    <div>
-                        <span class="text-gray-600">Filtre site:</span>
-                        <span class="font-medium ml-2">{{ $results['meta']['filterSite'] ?? 'Aucun' }}</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="grid md:grid-cols-4 gap-4 mb-8">
-                <div class="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div class="text-3xl font-bold text-green-600">{{ $results['summary']['matchCount'] }}</div>
-                    <div class="text-gray-600 text-sm">Correspondances</div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div class="text-3xl font-bold text-yellow-600">{{ $results['summary']['mismatchCount'] }}</div>
-                    <div class="text-gray-600 text-sm">Differences de montant</div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div class="text-3xl font-bold text-red-600">{{ $results['summary']['missingFromClinicCount'] }}</div>
-                    <div class="text-gray-600 text-sm">Absents du decompte</div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md p-4 text-center">
-                    <div class="text-3xl font-bold text-purple-600">{{ $results['summary']['missingFromExcelCount'] }}</div>
-                    <div class="text-gray-600 text-sm">Absents de votre fichier</div>
-                </div>
-            </div>
-
-            <div class="grid md:grid-cols-2 gap-4 mb-8">
-                <div class="bg-white rounded-lg shadow-md p-4">
-                    <div class="text-gray-600 text-sm">Votre decompte</div>
-                    <div class="text-2xl font-bold text-gray-800">{{ number_format($results['summary']['excelTotal'], 2, ',', ' ') }} CHF</div>
-                </div>
-                <div class="bg-white rounded-lg shadow-md p-4">
-                    <div class="text-gray-600 text-sm">Decompte {{ ucfirst($results['meta']['clinic']) }}</div>
-                    <div class="text-2xl font-bold text-gray-800">{{ number_format($results['summary']['pdfTotal'], 2, ',', ' ') }} CHF</div>
-                </div>
-            </div>
-
-            @if(count($results['amountMismatches']) > 0)
-                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-                    <h3 class="text-lg font-semibold text-yellow-700 mb-4 flex items-center">
-                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                        </svg>
-                        Differences de montant ({{ count($results['amountMismatches']) }})
-                    </h3>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-yellow-50">
-                                <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
-                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Excel</th>
-                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">PDF</th>
-                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Difference</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                @foreach($results['amountMismatches'] as $item)
-                                    <tr class="hover:bg-yellow-50">
-                                        <td class="px-4 py-3 text-sm text-gray-900">{{ $item['date'] }}</td>
-                                        <td class="px-4 py-3 text-sm text-gray-900">
-                                            {{ $item['patient'] }}
-                                            @if(isset($item['fuzzyMatch']) && $item['fuzzyMatch'])
-                                                <span class="text-xs text-orange-500 ml-1">(fuzzy)</span>
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['excelAmount'], 2, ',', ' ') }}</td>
-                                        <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['pdfAmount'], 2, ',', ' ') }}</td>
-                                        <td class="px-4 py-3 text-sm font-medium text-right {{ $item['difference'] > 0 ? 'text-green-600' : 'text-red-600' }}">
-                                            {{ $item['difference'] > 0 ? '+' : '' }}{{ number_format($item['difference'], 2, ',', ' ') }}
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            @endif
-
-            @if(count($results['missingFromClinic']) > 0)
-                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-                    <h3 class="text-lg font-semibold text-red-700 mb-4 flex items-center">
-                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                        </svg>
-                        Absents du decompte clinique ({{ count($results['missingFromClinic']) }})
-                    </h3>
-                    <p class="text-sm text-gray-600 mb-4">Ces entrees sont dans votre Excel mais pas dans le PDF de la clinique.</p>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-red-50">
-                                <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
-                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Montant</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                @foreach($results['missingFromClinic'] as $item)
-                                    <tr class="hover:bg-red-50">
-                                        <td class="px-4 py-3 text-sm text-gray-900">{{ $item['date'] }}</td>
-                                        <td class="px-4 py-3 text-sm text-gray-900">{{ $item['patient'] }}</td>
-                                        <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['amount'], 2, ',', ' ') }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            @endif
-
-            @if(count($results['missingFromExcel']) > 0)
-                <div class="bg-white rounded-lg shadow-md p-6 mb-6">
-                    <h3 class="text-lg font-semibold text-purple-700 mb-4 flex items-center">
-                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                        </svg>
-                        Absents de votre Excel ({{ count($results['missingFromExcel']) }})
-                    </h3>
-                    <p class="text-sm text-gray-600 mb-4">Ces entrees sont dans le PDF de la clinique mais pas dans votre fichier Excel.</p>
-                    <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-purple-50">
-                                <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
-                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Montant</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                @foreach($results['missingFromExcel'] as $item)
-                                    <tr class="hover:bg-purple-50">
-                                        <td class="px-4 py-3 text-sm text-gray-900">{{ $item['date'] }}</td>
-                                        <td class="px-4 py-3 text-sm text-gray-900">{{ $item['patient'] }}</td>
-                                        <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['amount'], 2, ',', ' ') }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            @endif
-
-            @if(count($results['matches']) > 0)
-                <details class="bg-white rounded-lg shadow-md p-6 mb-6">
-                    <summary class="text-lg font-semibold text-green-700 cursor-pointer flex items-center">
-                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                        </svg>
-                        Correspondances ({{ count($results['matches']) }}) - Cliquez pour afficher
-                    </summary>
-                    <div class="mt-4 overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200">
-                            <thead class="bg-green-50">
-                                <tr>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Patient</th>
-                                    <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Montant</th>
-                                </tr>
-                            </thead>
-                            <tbody class="bg-white divide-y divide-gray-200">
-                                @foreach($results['matches'] as $item)
-                                    <tr class="hover:bg-green-50">
-                                        <td class="px-4 py-3 text-sm text-gray-900">{{ $item['date'] }}</td>
-                                        <td class="px-4 py-3 text-sm text-gray-900">
-                                            {{ $item['patient'] }}
-                                            @if(isset($item['fuzzyMatch']) && $item['fuzzyMatch'])
-                                                <span class="text-xs text-orange-500 ml-1">(fuzzy)</span>
-                                            @endif
-                                        </td>
-                                        <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($item['excelAmount'], 2, ',', ' ') }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </details>
-            @endif
-        @endisset
     </div>
 
     <script>
@@ -308,16 +316,13 @@
             const icon = document.getElementById(iconId);
 
             if (input.files.length > 0) {
-                // Update label with filename
                 label.textContent = input.files[0].name;
                 label.classList.remove('text-gray-600');
                 label.classList.add('text-green-600', 'font-medium');
 
-                // Update dropzone border
-                dropzone.classList.remove('border-gray-300', 'border-blue-500');
+                dropzone.classList.remove('border-gray-300', 'border-indigo-500');
                 dropzone.classList.add('border-green-500', 'bg-green-50');
 
-                // Replace icon with checkmark
                 icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />';
                 icon.classList.remove('text-gray-400');
                 icon.classList.add('text-green-500');
@@ -334,5 +339,4 @@
             btnLoading.classList.remove('hidden');
         });
     </script>
-</body>
-</html>
+</x-app-layout>
