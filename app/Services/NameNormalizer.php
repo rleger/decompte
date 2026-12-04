@@ -27,6 +27,8 @@ class NameNormalizer
     {
         $name = strtr($name, self::$accentMap);
         $name = mb_strtoupper($name);
+        // "FAVRE- ROCHAT", "FAVRE-ROCHAT" and "D’ANGELO" / "D'ANGELO" are the same names.
+        $name = preg_replace('/[-\x{2010}-\x{2015}\x27\x{2019}`]+/u', ' ', $name);
         $name = preg_replace('/\s+/', ' ', $name);
         $name = trim($name);
 
@@ -46,6 +48,22 @@ class NameNormalizer
         return implode(' ', $parts);
     }
 
+    /**
+     * Whether what the statement prints ("NAME Firstname City") starts with the given name,
+     * on a word boundary. This is how a name is told apart from the city that follows it.
+     */
+    public function startsWithName(string $pdfNameAndCity, string $name): bool
+    {
+        $haystack = $this->normalize($pdfNameAndCity);
+        $needle = $this->normalize($name);
+
+        if ($needle === '') {
+            return false;
+        }
+
+        return $haystack === $needle || str_starts_with($haystack, $needle . ' ');
+    }
+
     public function match(string $excelName, string $pdfName): bool
     {
         $normalizedExcel = $this->normalize($excelName);
@@ -55,16 +73,17 @@ class NameNormalizer
             return true;
         }
 
-        if (str_starts_with($normalizedPdf, $normalizedExcel)) {
+        // Prefixes only count on a word boundary: "MEIER" is not "MEIERS".
+        if (str_starts_with($normalizedPdf, $normalizedExcel . ' ')) {
             return true;
         }
 
-        if (str_starts_with($normalizedExcel, $normalizedPdf)) {
+        if (str_starts_with($normalizedExcel, $normalizedPdf . ' ')) {
             return true;
         }
 
         // Check if all words from shorter name exist in longer name
-        // e.g., "BINDSCHEDLER Nadine" matches "VAN OSTADE BINDSCHEDLER Nadine"
+        // e.g., "ROSSIER Nadine" matches "VAN DAMME ROSSIER Nadine"
         $excelWords = explode(' ', $normalizedExcel);
         $pdfWords = explode(' ', $normalizedPdf);
 
@@ -92,14 +111,34 @@ class NameNormalizer
             }
         }
 
-        $distance = levenshtein($normalizedExcel, $normalizedPdf);
-        $maxLength = max(strlen($normalizedExcel), strlen($normalizedPdf));
+        return $this->differsOnlyByTypos($excelWords, $pdfWords);
+    }
 
-        if ($maxLength > 0 && ($distance / $maxLength) < 0.2) {
-            return true;
+    /**
+     * Same words in the same order, give or take a typo: one letter per word (two for long
+     * words), two letters overall. Deliberately strict, so that relatives sharing a surname
+     * ("DURAND Anne" / "DURAND Line") are never taken for the same patient.
+     */
+    private function differsOnlyByTypos(array $wordsA, array $wordsB): bool
+    {
+        if (count($wordsA) !== count($wordsB)) {
+            return false;
         }
 
-        return false;
+        $total = 0;
+
+        foreach ($wordsA as $i => $word) {
+            $distance = levenshtein($word, $wordsB[$i]);
+            $allowed = min(strlen($word), strlen($wordsB[$i])) >= 8 ? 2 : 1;
+
+            if ($distance > $allowed) {
+                return false;
+            }
+
+            $total += $distance;
+        }
+
+        return $total <= 2;
     }
 
     public function findBestMatch(string $targetName, array $candidates): ?string

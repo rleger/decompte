@@ -58,6 +58,8 @@ class CompareController extends Controller
 
             $results = $this->comparisonService->compare($excelTreatments, $pdfTreatments);
 
+            $results['summary']['pdfPrintedTotal'] = $pdfData['printedTotal'];
+
             $results['meta'] = [
                 'clinic' => $clinic,
                 'dateRange' => $dateRange,
@@ -65,15 +67,65 @@ class CompareController extends Controller
                 'filterSite' => $filterSite,
             ];
 
-            @unlink($fullExcelPath);
-            @unlink($fullPdfPath);
+            $results['warnings'] = $this->reliabilityWarnings($pdfData, $results, $this->excelParser->warnings());
 
             return view('compare', ['results' => $results]);
-        } catch (\Exception $e) {
-            @unlink($fullExcelPath);
-            @unlink($fullPdfPath);
+        } catch (\Throwable $e) {
+            report($e);
 
             return back()->withErrors(['error' => 'Error processing files: ' . $e->getMessage()]);
+        } finally {
+            // The uploads hold patient data: never leave them behind, whatever happened.
+            @unlink($fullExcelPath);
+            @unlink($fullPdfPath);
         }
+    }
+
+    /**
+     * Everything that means the comparison may be incomplete. The page must say so
+     * rather than present a partial reading of the files as the truth.
+     *
+     * @return string[]
+     */
+    private function reliabilityWarnings(array $pdfData, array $results, array $excelWarnings): array
+    {
+        $warnings = [];
+        $format = fn (float $amount) => number_format($amount, 2, ',', ' ');
+
+        if ($pdfData['clinic'] === 'unknown') {
+            $warnings[] = "Clinique non reconnue dans le PDF: aucun filtre de site n'a ete applique a votre fichier.";
+        }
+
+        if ($pdfData['dateRange']['start'] === null) {
+            $warnings[] = 'Periode introuvable dans le PDF: toutes les dates de votre fichier ont ete comparees.';
+        }
+
+        if ($pdfData['treatments']->isEmpty()) {
+            $warnings[] = "Aucune ligne de vente n'a pu etre lue dans le PDF.";
+        }
+
+        foreach ($pdfData['unparsedLines'] as $line) {
+            $warnings[] = 'Ligne du PDF non comprise, donc non comptee: ' . $line;
+        }
+
+        $printedTotal = $pdfData['printedTotal'];
+        $readTotal = (float) $results['summary']['pdfTotal'];
+
+        if ($printedTotal === null) {
+            $warnings[] = 'Total introuvable dans le PDF: impossible de verifier que toutes ses lignes ont ete lues.';
+        } elseif (abs($printedTotal - $readTotal) > 0.01) {
+            $warnings[] = sprintf(
+                'Le total imprime sur le PDF (%s CHF) differe de la somme des lignes lues (%s CHF), ecart de %s CHF: des lignes du PDF ont ete mal lues ou ignorees.',
+                $format($printedTotal),
+                $format($readTotal),
+                $format($printedTotal - $readTotal)
+            );
+        }
+
+        foreach ($excelWarnings as $warning) {
+            $warnings[] = 'Fichier Excel, ' . $warning;
+        }
+
+        return $warnings;
     }
 }

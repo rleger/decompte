@@ -13,7 +13,8 @@ class Treatment
         public float $amount,
         public ?string $site = null,
         public ?string $treatmentType = null,
-        public string $source = 'excel'
+        public string $source = 'excel',
+        public ?string $rawPatient = null
     ) {}
 
     public function getGroupKey(): string

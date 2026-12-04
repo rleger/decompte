@@ -111,6 +111,17 @@
             @endisset
 
             @isset($results)
+                @if(count($results['warnings'] ?? []) > 0)
+                    <div class="bg-red-50 border border-red-300 rounded-lg p-4 mb-6">
+                        <h4 class="text-sm font-semibold text-red-800">Attention: cette comparaison est peut-etre incomplete ({{ count($results['warnings']) }})</h4>
+                        <ul class="mt-2 text-sm text-red-700 space-y-1 list-disc list-inside">
+                            @foreach($results['warnings'] as $warning)
+                                <li class="break-words">{{ $warning }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
                 {{-- Info card --}}
                 <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 mb-6">
                     <div class="grid md:grid-cols-3 gap-4 text-sm">
@@ -160,6 +171,13 @@
                     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-5">
                         <div class="text-gray-500 text-sm">Decompte {{ ucfirst($results['meta']['clinic']) }}</div>
                         <div class="text-2xl font-bold text-gray-900">{{ number_format($results['summary']['pdfTotal'], 2, ',', ' ') }} CHF</div>
+                        @if(($results['summary']['pdfPrintedTotal'] ?? null) !== null)
+                            @if(abs($results['summary']['pdfPrintedTotal'] - $results['summary']['pdfTotal']) <= 0.01)
+                                <div class="text-xs text-green-600 mt-1">Identique au total imprime sur le PDF</div>
+                            @else
+                                <div class="text-xs text-red-600 mt-1">Total imprime sur le PDF: {{ number_format($results['summary']['pdfPrintedTotal'], 2, ',', ' ') }} CHF</div>
+                            @endif
+                        @endif
                     </div>
                 </div>
 
@@ -205,31 +223,43 @@
                     </div>
                 @endif
 
-                @if(count($results['potentialNameDiscrepancies'] ?? []) > 0)
-                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-6">
-                        <div class="flex items-start">
-                            <svg class="w-5 h-5 text-orange-500 mt-0.5 mr-3 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
-                            </svg>
-                            <div>
-                                <h4 class="text-sm font-semibold text-orange-800">Divergences de noms potentielles ({{ count($results['potentialNameDiscrepancies']) }})</h4>
-                                <p class="text-sm text-orange-700 mt-1">Les entrees suivantes ont la meme date et le meme montant mais des noms differents. Il pourrait s'agir de la meme personne:</p>
-                                <ul class="mt-2 text-sm text-orange-700 space-y-1">
-                                    @foreach($results['potentialNameDiscrepancies'] as $disc)
-                                        <li class="flex items-center">
-                                            <span class="font-medium">{{ $disc['date'] }}</span>
-                                            <span class="mx-2">-</span>
-                                            <span class="font-medium">{{ number_format($disc['amount'], 2, ',', ' ') }} CHF</span>
-                                            <span class="mx-2">:</span>
-                                            <span>{{ $disc['excelPatient'] }}</span>
-                                            <svg class="w-4 h-4 mx-2 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/>
-                                            </svg>
-                                            <span>{{ $disc['pdfPatient'] }}</span>
-                                        </li>
+                @if(count($results['likelyMatches'] ?? []) > 0)
+                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-orange-700 mb-2">Correspondances probables ({{ count($results['likelyMatches']) }})</h3>
+                        <p class="text-sm text-orange-700 mb-4">Ces entrees sans correspondance exacte sont probablement la meme visite, enregistree differemment de chaque cote. A verifier: elles restent listees comme absentes ci-dessous.</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-orange-200">
+                                <thead>
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Votre fichier</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Clinique</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Pourquoi</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Votre decompte</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Clinique</th>
+                                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Difference</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-orange-200">
+                                    @foreach($results['likelyMatches'] as $likely)
+                                        <tr>
+                                            <td class="px-4 py-3 text-sm text-gray-900">{{ $likely['excelDate'] }}<br><span class="font-medium">{{ $likely['excelPatient'] }}</span></td>
+                                            <td class="px-4 py-3 text-sm text-gray-900">{{ $likely['pdfDate'] }}<br><span class="font-medium">{{ $likely['pdfPatient'] }}</span></td>
+                                            <td class="px-4 py-3 text-sm text-orange-700">
+                                                @switch($likely['reason'])
+                                                    @case('name') Meme date, meme nom de famille @break
+                                                    @case('date') Meme patient, autre date @break
+                                                    @default Meme date, meme montant
+                                                @endswitch
+                                            </td>
+                                            <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($likely['excelAmount'], 2, ',', ' ') }}</td>
+                                            <td class="px-4 py-3 text-sm text-gray-900 text-right">{{ number_format($likely['pdfAmount'], 2, ',', ' ') }}</td>
+                                            <td class="px-4 py-3 text-sm font-medium text-right {{ abs($likely['difference']) <= 0.01 ? 'text-gray-500' : ($likely['difference'] > 0 ? 'text-green-600' : 'text-red-600') }}">
+                                                {{ $likely['difference'] > 0.01 ? '+' : '' }}{{ number_format($likely['difference'], 2, ',', ' ') }}
+                                            </td>
+                                        </tr>
                                     @endforeach
-                                </ul>
-                            </div>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
                 @endif
@@ -259,7 +289,7 @@
                                             <td class="px-4 py-3 text-sm text-gray-900">
                                                 {{ $item['patient'] }}
                                                 @if(isset($item['potentialMatch']))
-                                                    <span class="text-xs text-orange-600 ml-1" title="Meme date et montant que {{ $item['potentialMatch'] }}">
+                                                    <span class="text-xs text-orange-600 ml-1" title="Correspondance probable: {{ $item['potentialMatch'] }}">
                                                         ({{ $item['potentialMatch'] }}?)
                                                     </span>
                                                 @endif
@@ -298,7 +328,7 @@
                                             <td class="px-4 py-3 text-sm text-gray-900">
                                                 {{ $item['patient'] }}
                                                 @if(isset($item['potentialMatch']))
-                                                    <span class="text-xs text-orange-600 ml-1" title="Meme date et montant que {{ $item['potentialMatch'] }}">
+                                                    <span class="text-xs text-orange-600 ml-1" title="Correspondance probable: {{ $item['potentialMatch'] }}">
                                                         ({{ $item['potentialMatch'] }}?)
                                                     </span>
                                                 @endif
